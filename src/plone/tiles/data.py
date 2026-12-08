@@ -48,6 +48,17 @@ def transientTileDataManagerFactory(tile):
         return TransientTileDataManager(tile)
 
 
+def _is_tile_published(request):
+    """Is a tile, or a method of a tile, the published object?
+
+    This is the case when a tile is opened directly by its url.
+    """
+    published = request.get("PUBLISHED", None)
+    # This can be the tile itself or a method of it.
+    published = getattr(published, "__self__", published)
+    return ITile.providedBy(published)
+
+
 class BaseTileDataManager:
 
     def get_default_request_data(self):
@@ -82,8 +93,13 @@ class BaseTileDataManager:
         if ISubRequest.providedBy(self.tile.request):
             return data
 
-        # first off, we only care to filter if it is a GET request
-        if getattr(self.tile.request, "REQUEST_METHOD", "GET") != "GET":
+        # We filter GET and HEAD requests, and all requests directly for a
+        # tile.  Otherwise a form on another site could make the browser of an
+        # editor POST unsafe data to a tile, and the tile would show it.
+        # Other requests, like a POST to the tile edit form of plone.app.tiles,
+        # may need the unfiltered data.
+        method = getattr(self.tile.request, "REQUEST_METHOD", "GET")
+        if method not in ("GET", "HEAD") and not _is_tile_published(self.tile.request):
             return data
 
         # now, pay attention to schema hints for form data
