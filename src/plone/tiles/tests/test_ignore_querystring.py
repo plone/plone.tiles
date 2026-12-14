@@ -3,6 +3,9 @@
 from plone.subrequest.interfaces import ISubRequest
 from plone.tiles import Tile
 from plone.tiles.directives import ignore_querystring
+from plone.tiles.esi import ESIBody
+from plone.tiles.esi import ESIHead
+from plone.tiles.esi import ESITile
 from plone.tiles.interfaces import ITileDataManager
 from plone.tiles.interfaces import ITileType
 from plone.tiles.testing import PLONE_TILES_INTEGRATION_TESTING
@@ -25,6 +28,17 @@ class ISampleTile(Interface):
 
 class SampleTile(Tile):
     __name__ = TILE_NAME
+
+
+class SampleESITile(ESITile):
+    __name__ = TILE_NAME
+
+    def render(self):
+        unsafe = self.data.get("unsafe") or ""
+        return (
+            f"<html><head><title>{unsafe}</title></head>"
+            f"<body><p>{unsafe}</p></body></html>"
+        )
 
 
 class OtherView:
@@ -97,3 +111,33 @@ class TestIgnoreQuerystring(unittest.TestCase):
         """Subrequests render the tiles of a stored layout: trust them."""
         alsoProvides(self.request, ISubRequest)
         self.assertEqual(self.get_data("GET")["unsafe"], "<script>")
+
+    def get_esi_view(self, view_class, method="POST"):
+        """Return an ESI view on a tile, as the published object.
+
+        This is what you get for <tile url>/@@esi-body and @@esi-head.
+        """
+        self.request.environ["REQUEST_METHOD"] = method
+        tile = SampleESITile(self.layer["app"], self.request)
+        tile.id = "tile1"
+        view = view_class(tile, self.request)
+        self.request["PUBLISHED"] = view
+        return view
+
+    def test_get_esi_body_published(self):
+        view = self.get_esi_view(ESIBody, "GET")
+        self.assertNotIn("unsafe", view.context.data)
+        self.assertNotIn("<script>", view())
+
+    def test_post_esi_body_published(self):
+        """@@esi-body is a view on the tile, and renders the tile."""
+        view = self.get_esi_view(ESIBody)
+        self.assertEqual(view.context.data["safe"], "hello")
+        self.assertNotIn("unsafe", view.context.data)
+        self.assertNotIn("<script>", view())
+
+    def test_post_esi_head_published(self):
+        """@@esi-head is a view on the tile, and renders the tile."""
+        view = self.get_esi_view(ESIHead)
+        self.assertNotIn("unsafe", view.context.data)
+        self.assertNotIn("<script>", view())

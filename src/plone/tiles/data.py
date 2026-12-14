@@ -49,14 +49,18 @@ def transientTileDataManagerFactory(tile):
 
 
 def _is_tile_published(request):
-    """Is a tile, or a method of a tile, the published object?
+    """Is a tile, a method of a tile, or a view on a tile the published object?
 
-    This is the case when a tile is opened directly by its url.
+    This is the case when a tile is opened directly by its url, or with a
+    view on it, like @@esi-body.
     """
     published = request.get("PUBLISHED", None)
     # This can be the tile itself or a method of it.
     published = getattr(published, "__self__", published)
-    return ITile.providedBy(published)
+    if ITile.providedBy(published):
+        return True
+    # A view on a tile, like @@esi-body, renders the tile.
+    return ITile.providedBy(getattr(published, "context", None))
 
 
 class BaseTileDataManager:
