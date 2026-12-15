@@ -122,7 +122,7 @@ Zope = [
 ]
 python-dateutil = ['dateutil']
 pytest-plone = ['pytest', 'zope.pytestlayer', 'plone.testing', 'plone.app.testing']
-ignore-packages = ['plone.rfc822', 'plone.transformchain']
+ignore-packages = ['plone.rfc822', 'plone.transformchain', 'setuptools']
 
 ##
 # Add extra configuration options in .meta.toml:

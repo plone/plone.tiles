@@ -9,4 +9,4 @@ commit-id = "2.14.0"
 test_matrix = {"6.1" = ["*"], "6.0" = ["*"]}
 
 [pyproject]
-dependencies_ignores = "['plone.rfc822', 'plone.transformchain']"
+dependencies_ignores = "['plone.rfc822', 'plone.transformchain', 'setuptools']"
