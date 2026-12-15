@@ -17,7 +17,6 @@ from zope.interface import Interface
 
 import unittest
 
-
 TILE_NAME = "sample.ignorequerystring"
 
 
