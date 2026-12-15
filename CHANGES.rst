@@ -8,6 +8,19 @@ Changelog
 
 .. towncrier release notes start
 
+3.0.4 (2026-12-15)
+------------------
+
+Bug fixes:
+
+
+- Security: fields marked with ``ignore_querystring`` are now also ignored when a tile is opened directly with POST or another method, not only with GET.
+  This includes views on a tile that render it, like ``@@esi-body`` and ``@@esi-head``.
+  Before, a form on another site could make the browser of an editor POST unsafe data to a tile, and the tile would show it.
+  Requests to other views, like the tile edit form, and subrequests are not affected.
+  [maurits]
+
+
 3.0.3 (2025-09-11)
 ------------------
 
