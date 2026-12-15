@@ -2,7 +2,6 @@ from pathlib import Path
 from setuptools import find_packages
 from setuptools import setup
 
-
 version = "3.0.5.dev0"
 
 tiles_path = Path("src") / "plone" / "tiles"
@@ -24,11 +23,8 @@ setup(
         "Framework :: Plone",
         "Framework :: Plone :: 6.0",
         "Framework :: Plone :: 6.1",
-        "Framework :: Plone :: 6.2",
         "Framework :: Plone :: Core",
-        "License :: OSI Approved :: GNU General Public License v2 (GPLv2)",
         "Programming Language :: Python",
-        "Programming Language :: Python :: 3.8",
         "Programming Language :: Python :: 3.9",
         "Programming Language :: Python :: 3.10",
         "Programming Language :: Python :: 3.11",
@@ -41,14 +37,14 @@ setup(
     keywords="plone tiles",
     author="Martin Aspeli",
     author_email="optilude@gmail.com",
-    url="https://github.com/plone/plone.tiles",
-    license="GPL version 2",
+    project_urls={"Source": "https://github.com/plone/plone.tiles"},
+    license_expression="GPL-2.0-only",
     packages=find_packages("src"),
     namespace_packages=["plone"],
     package_dir={"": "src"},
     include_package_data=True,
     zip_safe=False,
-    python_requires=">=3.8",
+    python_requires=">=3.9",
     install_requires=[
         "plone.subrequest",
         "setuptools",
